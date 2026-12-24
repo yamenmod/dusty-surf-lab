@@ -8,7 +8,7 @@
     <title>DUSTY SURF LAB — Shaping / Dings / Restorations</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Pirata+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
   </head>
@@ -207,13 +207,17 @@
             <a class="text-link instagram-link contact-instagram" href="https://www.instagram.com/dustysurflab" target="_blank" rel="noopener noreferrer">@dustysurflab <span>↗</span></a>
           </div>
           <form class="quote-form" id="quote-form">
-            <label>Your name<input name="name" autocomplete="name" placeholder="What do they call you?" required></label>
-            <label>Phone / WhatsApp<input name="phone" type="tel" autocomplete="tel" placeholder="+00 000 000 000" required></label>
-            <label>Board type<input name="board" placeholder="Shortboard, log, mystery foam..." required></label>
-            <label>Describe the damage<textarea name="damage" rows="3" placeholder="Where it hurts. How it happened. The whole story." required></textarea></label>
-            <label class="upload-field">Add photos<input name="photos" type="file" accept="image/*" multiple><span class="upload-trigger">Choose files <b>＋</b></span><span class="file-list" aria-live="polite">No files chosen</span></label>
+            <label>Your name<input name="name" autocomplete="name" maxlength="120" placeholder="What do they call you?" required></label>
+            <label>Phone / WhatsApp<input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+00 000 000 000" required></label>
+            <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
+            <label>Surfboard brand<input name="brand" maxlength="100" placeholder="Lost, Pyzel, Channel Islands..." required></label>
+            <label>Surfboard model<input name="model" maxlength="100" placeholder="Board model" required></label>
+            <label>Describe the damage<textarea name="damage" rows="3" maxlength="2500" placeholder="Where it hurts. How it happened. The whole story." required></textarea></label>
+            <label class="upload-field">Add damage photos<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="upload-trigger">Choose files <b>＋</b></span><span class="file-list" aria-live="polite">No files chosen (up to 5; 1.5 MB each, 2.5 MB total)</span><span class="photo-previews" aria-live="polite"></span></label>
+            <label>Pickup request<select name="pickup" required><option value="no">No pickup needed</option><option value="yes">Yes, please contact me about pickup</option></select></label>
+            <label class="hp-field" aria-hidden="true">Leave this field empty<input name="companyWebsite" tabindex="-1" autocomplete="off"></label>
             <button class="button button-blue" type="submit">Send the damage <span>↗</span></button>
-            <p class="form-status" aria-live="polite"></p>
+            <p class="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>
       </section>
@@ -238,7 +242,7 @@
               <span>01 / THE SHAPER</span>
               <h3>SAM</h3>
               <p class="founder-role">SHAPING / CRAFT / FOAM DUST DEPARTMENT</p>
-              <blockquote>“Give him foam and eventually it becomes a surfboard.”</blockquote>
+              <blockquote>“Advanced Surfer,Give him foam and eventually it becomes a surfboard.”</blockquote>
               <p class="founder-detail">Learning the craft one rail, outline and dust cloud at a time.</p>
             </div>
           </article>

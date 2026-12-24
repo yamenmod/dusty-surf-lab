@@ -31,18 +31,90 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
 
 const fileInput = document.querySelector('.upload-field input[type="file"]');
 const fileList = document.querySelector(".file-list");
+const photoPreviews = document.querySelector(".photo-previews");
+const maxPhotoCount = 5;
+const maxPhotoBytes = 1.5 * 1024 * 1024;
+const maxTotalPhotoBytes = 2.5 * 1024 * 1024;
+let previewUrls = [];
+
+function clearPhotoPreviews() {
+  previewUrls.forEach((url) => URL.revokeObjectURL(url));
+  previewUrls = [];
+  photoPreviews?.replaceChildren();
+}
+
 fileInput?.addEventListener("change", () => {
-  const names = Array.from(fileInput.files || []).map((file) => file.name);
-  if (fileList) fileList.textContent = names.length ? names.join(", ") : "No files chosen";
+  const files = Array.from(fileInput.files || []);
+  const totalBytes = files.reduce((total, file) => total + file.size, 0);
+  clearPhotoPreviews();
+
+  if (files.length > maxPhotoCount || files.some((file) => file.size > maxPhotoBytes) || totalBytes > maxTotalPhotoBytes) {
+    fileInput.value = "";
+    if (fileList) fileList.textContent = "Choose up to 5 photos, 1.5 MB each and 2.5 MB total.";
+    return;
+  }
+
+  if (fileList) fileList.textContent = files.length ? `${files.length} photo${files.length === 1 ? "" : "s"} selected` : "No files chosen (up to 5; 1.5 MB each, 2.5 MB total)";
+  files.forEach((file) => {
+    const url = URL.createObjectURL(file);
+    previewUrls.push(url);
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = `Preview: ${file.name}`;
+    photoPreviews?.append(image);
+  });
 });
 
 const quoteForm = document.querySelector("#quote-form");
-quoteForm?.addEventListener("submit", (event) => {
+quoteForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const status = quoteForm.querySelector(".form-status");
-  if (status) {
-    status.textContent = "Thanks. This demo form is ready to connect to your inbox.";
-    status.setAttribute("role", "status");
+  const submitButton = quoteForm.querySelector('button[type="submit"]');
+  if (!status || !submitButton) return;
+
+  status.textContent = "Sending your repair request…";
+  status.dataset.state = "loading";
+  submitButton.disabled = true;
+
+  try {
+    const formData = new FormData(quoteForm);
+    const photos = await Promise.all(Array.from(fileInput?.files || []).map((file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({
+        name: file.name,
+        type: file.type,
+        data: String(reader.result).split(",")[1],
+      });
+      reader.onerror = () => reject(new Error("A photo could not be read. Please choose it again."));
+      reader.readAsDataURL(file);
+    })));
+    const response = await fetch("/api/repair-submission", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: formData.get("name"),
+        phone: formData.get("phone"),
+        email: formData.get("email"),
+        brand: formData.get("brand"),
+        model: formData.get("model"),
+        damage: formData.get("damage"),
+        pickup: formData.get("pickup"),
+        companyWebsite: formData.get("companyWebsite"),
+        photos,
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok || result.ok !== true) throw new Error(result.error || "We couldn't send that request. Please try again.");
+    status.textContent = "Thanks — your repair request was sent. We’ll be in touch.";
+    status.dataset.state = "success";
+    quoteForm.reset();
+    clearPhotoPreviews();
+    if (fileList) fileList.textContent = "No files chosen (up to 5; 1.5 MB each, 2.5 MB total)";
+  } catch (error) {
+    status.textContent = error instanceof Error ? error.message : "Something went wrong. Please try again.";
+    status.dataset.state = "error";
+  } finally {
+    submitButton.disabled = false;
   }
 });
 
