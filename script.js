@@ -1,5 +1,8 @@
 const menuToggle = document.querySelector(".menu-toggle");
 const primaryNav = document.querySelector(".primary-nav");
+const boardDialog = document.querySelector("#build-board-dialog");
+const boardDialogTrigger = document.querySelector('[aria-controls="build-board-dialog"]');
+const boardDialogCloseButton = boardDialog?.querySelector("[data-close-board-dialog]");
 
 menuToggle?.addEventListener("click", () => {
   const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
@@ -12,6 +15,35 @@ primaryNav?.querySelectorAll("a").forEach((link) => {
     menuToggle?.setAttribute("aria-expanded", "false");
     primaryNav.classList.remove("is-open");
   });
+});
+
+function closeBoardDialog() {
+  if (boardDialog?.open) boardDialog.close();
+}
+
+boardDialogTrigger?.addEventListener("click", () => {
+  if (!boardDialog || boardDialog.open) return;
+  boardDialog.showModal();
+  boardDialog.getBoundingClientRect();
+  boardDialog.classList.add("is-open");
+});
+
+boardDialogCloseButton?.addEventListener("click", closeBoardDialog);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && boardDialog?.open) {
+    event.preventDefault();
+    boardDialog.close();
+  }
+});
+boardDialog?.addEventListener("close", () => {
+  boardDialog.classList.remove("is-open");
+});
+boardDialog?.addEventListener("click", (event) => {
+  const bounds = boardDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right
+      || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+    closeBoardDialog();
+  }
 });
 
 const revealElements = document.querySelectorAll(".reveal");

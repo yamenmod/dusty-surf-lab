@@ -191,7 +191,7 @@
               <div><dt>THICKNESS</dt><dd>2 ⅝"</dd></div><div><dt>VOLUME</dt><dd>34.2 L</dd></div>
               <div><dt>TAIL</dt><dd>Swallow</dd></div><div><dt>FIN SETUP</dt><dd>5-fin / FCS II</dd></div>
             </dl>
-            <a class="text-link" href="#contact">Build yours <span>↗</span></a>
+            <button class="text-link" type="button" aria-haspopup="dialog" aria-controls="build-board-dialog">Build yours <span>↗</span></button>
           </div>
         </article>
       </section>
@@ -256,9 +256,22 @@
       <h2>STAY <em>DUSTY</em></h2>
       <div class="footer-bottom">
         <p>Shaping boards. Fixing dings.<br>Giving old boards another life.</p>
-        <div class="footer-links"><a class="instagram-link" href="https://www.instagram.com/dustysurflab" target="_blank" rel="noopener noreferrer">@dustysurflab ↗</a><a href="#contact">WhatsApp ↗</a><a href="mailto:hello@dustysurflab.example">Email ↗</a><span>Somewhere near the break</span></div>
+        <div class="footer-links"><a class="instagram-link" href="https://www.instagram.com/dustysurflab" target="_blank" rel="noopener noreferrer">@dustysurflab ↗</a><a href="#contact">WhatsApp ↗</a><a href="mailto:dustysurfboards@gmail.com">Email ↗</a><span>Somewhere near the break</span></div>
         <span class="copyright">© DUSTY SURF LAB</span>
       </div>
     </footer>
+
+    <dialog class="board-modal" id="build-board-dialog" aria-labelledby="build-board-title" aria-describedby="build-board-message">
+      <button class="board-modal-close" type="button" aria-label="Close dialog" data-close-board-dialog autofocus>
+        <span aria-hidden="true">×</span>
+      </button>
+      <p class="board-modal-kicker">CUSTOM SHAPES / AFTER HOURS</p>
+      <h2 class="board-modal-title" id="build-board-title">LET'S BUILD YOUR BOARD</h2>
+      <p class="board-modal-message" id="build-board-message">Every great board starts with a conversation. Tell us about your surfing style, experience, preferred dimensions and what you're looking for in your next board. Together, we'll work toward a custom shape that suits you.</p>
+      <div class="board-modal-actions">
+        <a class="button button-blue" href="mailto:dustysurfboards@gmail.com">Email the lab <span>↗</span></a>
+        <a class="button board-modal-instagram" href="https://www.instagram.com/dustysurflab/" target="_blank" rel="noopener noreferrer">DM us on Instagram <span>↗</span></a>
+      </div>
+    </dialog>
   </body>
 </html>

@@ -12,6 +12,11 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+function configurationFailure(res, reason, message) {
+  console.error("repair_submission_configuration_error", reason);
+  return sendJson(res, 503, { ok: false, error: message });
+}
+
 function isText(value, maxLength, allowNewlines) {
   if (typeof value !== "string") return false;
   const text = value.trim();
@@ -78,19 +83,32 @@ module.exports = async function handler(req, res) {
 
   const gasUrl = process.env.DING_GAS_URL;
   const sharedSecret = process.env.DING_GAS_SECRET;
-  if (!gasUrl || !sharedSecret || !/^[a-f0-9]{64}$/i.test(sharedSecret)) {
-    return sendJson(res, 503, { ok: false, error: "Repair submissions are not configured yet." });
+  if (!gasUrl) return configurationFailure(res, "missing_ding_gas_url", "Repair submissions are not configured yet.");
+  if (!sharedSecret) return configurationFailure(res, "missing_ding_gas_secret", "Repair submissions are not configured yet.");
+  if (!/^[a-f0-9]{64}$/i.test(sharedSecret)) {
+    return configurationFailure(res, "invalid_ding_gas_secret_format", "Repair submissions are not configured yet.");
   }
 
   let endpoint;
   try {
     endpoint = new URL(gasUrl);
   } catch {
-    return sendJson(res, 503, { ok: false, error: "Repair submissions are not configured correctly." });
+    return configurationFailure(res, "invalid_ding_gas_url_syntax", "Repair submissions are not configured correctly.");
   }
-  if (endpoint.protocol !== "https:" || endpoint.hostname !== "script.google.com"
-      || !/^\/macros\/s\/[^/]+\/exec$/.test(endpoint.pathname) || endpoint.search || endpoint.hash) {
-    return sendJson(res, 503, { ok: false, error: "Repair submissions are not configured correctly." });
+  if (endpoint.protocol !== "https:") {
+    return configurationFailure(res, "invalid_ding_gas_url_protocol", "Repair submissions are not configured correctly.");
+  }
+  if (endpoint.hostname !== "script.google.com") {
+    return configurationFailure(res, "invalid_ding_gas_url_host", "Repair submissions are not configured correctly.");
+  }
+  if (!/^\/macros\/s\/[^/]+\/exec$/.test(endpoint.pathname)) {
+    return configurationFailure(res, "invalid_ding_gas_url_path", "Repair submissions are not configured correctly.");
+  }
+  if (endpoint.search) {
+    return configurationFailure(res, "unexpected_ding_gas_url_query", "Repair submissions are not configured correctly.");
+  }
+  if (endpoint.hash) {
+    return configurationFailure(res, "unexpected_ding_gas_url_fragment", "Repair submissions are not configured correctly.");
   }
 
   let body = req.body;
